@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exam Hall & Student Management</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #4361ee;
+        --primary-light: #4895ef;
+        --secondary: #3f37c9;
+        --dark: #1b263b;
+        --light: #f8f9fa;
+        --success: #4cc9f0;
+        --danger: #f72585;
+        --warning: #f8961e;
+        --info: #560bad;
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12),
+          0 1px 2px rgba(0, 0, 0, 0.24);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1),
+          0 6px 6px rgba(0, 0, 0, 0.1);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      .is-valid {
+        border-color: #28a745 !important;
+      }
+      .is-invalid {
+        border-color: #dc3545 !important;
+      }
+
+      .exam-period-selector {
+        margin: 15px 0;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        display: inline-block;
+      }
+
+      .exam-period-selector label {
+        margin-right: 5px;
+        font-weight: bold;
+      }
+
+      .exam-period-selector select,
+      .exam-period-selector input {
+        padding: 5px;
+        margin-right: 15px;
+        border: 1px solid #ddd;
+        border-radius: 3px;
+      }
+
+      .exam-period-selector input {
+        width: 60px;
+        text-align: center;
+      }
+
+      /* Highlight invalid year input */
+      .exam-period-selector input:invalid {
+        border-color: #ff6b6b;
+        background-color: #fff5f5;
+      }
+
+      body {
+        display: flex;
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background-color: #f5f7ff;
+        color: var(--dark);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .sidebar {
+        width: 280px;
+        background: linear-gradient(135deg, var(--dark), var(--secondary));
+        color: white;
+        padding: 20px 0;
+        height: 100vh;
+        overflow-y: auto;
+        position: sticky;
+        top: 0;
+        transition: var(--transition);
+        box-shadow: var(--shadow-md);
+        z-index: 10;
+      }
+
+      .sidebar-header {
+        padding: 0 20px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 20px;
+      }
+
+      .sidebar-header h3 {
+        font-weight: 600;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sidebar-header h3::before {
+        content: "🎓";
+      }
+
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        font-weight: 500;
+        transition: var(--transition);
+        border-left: 3px solid transparent;
+        gap: 10px;
+      }
+
+      .sidebar a:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border-left: 3px solid var(--primary-light);
+      }
+
+      .submenu {
+        display: none;
+        padding-left: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+
+      .submenu.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .submenu a {
+        font-size: 0.9rem;
+        padding: 10px 20px 10px 30px;
+        position: relative;
+      }
+
+      .content {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+        background-color: var(--light);
+        transition: var(--transition);
+      }
+
+      .content-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeInUp 0.5s ease;
+      }
+
+      .card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--dark);
+      }
+      .form-group select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: white;
+      }
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: var(--radius-sm);
+        font-family: "Poppins", sans-serif;
+        transition: var(--transition);
+        background-color: #f8f9fa;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        background-color: white;
+      }
+
+      .download-options {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .download-all-btn {
+        background: #4caf50;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-bottom: 10px;
+        transition: background 0.3s;
+      }
+
+      .download-all-btn:hover {
+        background: #45a049;
+      }
+
+      .download-all-btn i {
+        margin-right: 8px;
+      }
+
+      button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        margin-right: 10px;
+        font-family: "Poppins", sans-serif;
+        font-weight: 500;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      button:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 20px;
+        box-shadow: var(--shadow-sm);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+      }
+
+      th {
+        background-color: var(--primary);
+        color: white;
+        font-weight: 500;
+      }
+
+      tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+
+      tr:hover {
+        background-color: #f1f1f1;
+      }
+
+      .seating-grid {
+        display: grid;
+        gap: 15px;
+        margin-top: 25px;
+      }
+
+      .seat {
+        position: relative;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .seat-id {
+        font-weight: bold;
+        font-size: 0.9rem;
+        color: #555;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.05);
+        padding: 2px;
+        border-radius: 4px;
+      }
+
+      .seat input {
+        width: 100%;
+        padding: 5px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+      }
+
+      .student-dept {
+        font-size: 0.8rem;
+        color: #666;
+        text-align: center;
+      }
+
+      .seat:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .occupied {
+        background-color: rgba(76, 201, 240, 0.1);
+        border-left: 4px solid var(--success);
+      }
+
+      .empty {
+        background-color: rgba(248, 150, 30, 0.1);
+        border-left: 4px solid var(--warning);
+      }
+
+      .empty-seat {
+        color: #999;
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin: 5px 0;
+        text-align: center;
+      }
+
+      .welcome-section {
+        text-align: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-radius: var(--radius-md);
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .welcome-section h2 {
+        font-size: 2.2rem;
+        margin-bottom: 15px;
+        font-weight: 700;
+      }
+
+      .welcome-section p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        max-width: 700px;
+        margin: 0 auto;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: relative;
+        }
+        .content {
+          padding: 20px;
+        }
+      }
+
+      .exam-date {
+        font-size: 0.7rem;
+        color: #666;
+        text-align: center;
+        margin-top: 5px;
+      }
+
+      .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--success);
+        color: white;
+        padding: 15px 25px;
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transform: translateX(150%);
+        transition: transform 0.3s ease;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+      }
+
+      .toast.error {
+        background: var(--danger);
+      }
+
+      .toast.warning {
+        background: var(--warning);
+      }
+
+      button.danger {
+        background-color: var(--danger);
+      }
+
+      button.danger:hover {
+        background-color: #d31652;
+        transform: translateY(-2px);
+      }
+
+      .error {
+        color: var(--danger);
+        padding: 10px;
+        background-color: rgba(247, 37, 133, 0.1);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h3>Exam Management</h3>
+      </div>
+      <a href="#" onclick="toggleSubmenu('examHallSubmenu')">
+        <span>🏛️</span> Exam Hall
+        <span style="margin-left: auto">▼</span>
+      </a>
+      <div class="submenu" id="examHallSubmenu">
+        <a href="#" onclick="showSection('add')">Add Exam Hall</a>
+        <a href="#" onclick="showSection('view').catch(console.error)"
+          >View Exam Halls</a
+        >
+        <a href="#" onclick="showSection('delete').catch(console.error)"
+          >Delete Exam Hall</a
+        >
+      </div>
+
+      <a href="#" onclick="toggleSubmenu('studentSubmenu')">
+        <span>👨‍🎓</span> Student Details
+        <span style="margin-left: auto">▼</span>
+      </a>
+      <div class="submenu" id="studentSubmenu">
+        <a href="#" onclick="showSection('upload')">Upload Students</a>
+        <a href="#" onclick="showSection('viewStudents')">View Students</a>
+        <a href="#" onclick="showSection('manageUploads')">Manage Uploads</a>
+      </div>
+
+      <a href="#" onclick="toggleSubmenu('seatingSubmenu')">
+        <span>🪑</span> Seating Arrangement
+        <span style="margin-left: auto">▼</span>
+      </a>
+      <div class="submenu" id="seatingSubmenu">
+        <a href="#" onclick="showSection('assign')">Assign Students</a>
+        <a href="#" onclick="showSection('viewEdit')">View & Edit</a>
+        <a href="#" onclick="showSection('deleteSeating')">Delete</a>
+        <a href="#" onclick="showSection('download')">Download</a>
+      </div>
+      <div class="logout-btn">
+        <a href="#" onclick="logout()"
+          ><i class="fas fa-sign-out-alt"></i> Logout</a
+        >
+      </div>
+    </div>
+
+    <div class="content" id="main-content">
+      <div class="content-container">
+        <div class="welcome-section">
+          <h2>Welcome to Exam Hall Management</h2>
+          <p>
+            Efficiently manage exam halls, student data, and seating
+            arrangements in one place
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div style="display: flex; gap: 15px; flex-wrap: wrap">
+            <button onclick="showSection('add')">
+              <span>➕</span> Add Hall
+            </button>
+            <button onclick="showSection('upload')">
+              <span>📤</span> Upload Students
+            </button>
+            <button onclick="showSection('assign')">
+              <span>🪑</span> Create Arrangement
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="dynamic-content">
+          <h3>Select an option from the left menu.</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      function logout() {
+        window.location.href = "http://localhost:5000/";
+      }
+    </script>
+
+    <script>
+      let halls = [];
+      let students = [];
+      let seatingArrangements = [];
+
+      // Load initial data when page loads
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadStudentData();
+        await loadSeatingData();
+        await loadHalls();
+        await loadStudentData();
+        await loadSeatingData();
+        updateStats();
+      });
+
+      function updateStats() {}
+
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.className = "toast show";
+        toast.classList.add(type);
+
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3000);
+      }
+
+      function toggleSubmenu(id) {
+        const submenu = document.getElementById(id);
+        submenu.classList.toggle("active");
+
+        document.querySelectorAll(".submenu").forEach((menu) => {
+          if (menu.id !== id && menu.classList.contains("active")) {
+            menu.classList.remove("active");
+          }
+        });
+      }
+
+      async function showSection(section) {
+        const content = document.getElementById("dynamic-content");
+
+        if (section === "add") {
+          content.innerHTML = `
+                    <h3>Add Exam Hall</h3>
+                    <div class="form-group">
+                        <label>Hall Name:</label>
+                        <input type="text" id="hall-name" placeholder="Enter hall name">
+                    </div>
+                    <div class="form-group">
+                        <label>Floor:</label>
+                        <select id="hall-floor">
+                            <option value="Ground">Ground Floor</option>
+                            <option value="1">First Floor</option>
+                            <option value="2">Second Floor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rows:</label>
+                        <input type="number" id="hall-rows" placeholder="Number of rows">
+                    </div>
+                    <div class="form-group">
+                    <label>Columns:</label>
+                    <input type="number" id="hall-columns" placeholder="Number of columns">
+                    </div>
+                    <button onclick="addExamHall()">Submit</button>
+                `;
+        } else if (section === "view") {
+          await loadHalls();
+          let hallList =
+            "<h3>View Exam Halls</h3><table><tr><th>Hall Name</th><th>Floor</th><th>Rows</th><th>Columns</th></tr>";
+          halls.forEach((hall) => {
+            hallList += `<tr>
+                        <td>${hall.name}</td>
+                        <td>${hall.floor}</td>
+                        <td>${hall.rows}</td>
+                        <td>${hall.columns}</td>
+                    </tr>`;
+          });
+          hallList +=
+            halls.length === 0
+              ? "<tr><td colspan='4'>No halls added yet.</td></tr>"
+              : "";
+          hallList += "</table>";
+          content.innerHTML = hallList;
+        } else if (section === "delete") {
+          await loadHalls();
+          let deleteOptions = "<h3>Delete Exam Hall</h3>";
+          if (halls.length > 0) {
+            halls.forEach((hall) => {
+              deleteOptions += `<p>${hall.name} <button onclick="deleteExamHall('${hall._id}')">Delete</button></p>`;
+            });
+          } else {
+            deleteOptions += "<p>No halls available to delete.</p>";
+          }
+          content.innerHTML = deleteOptions;
+        } else if (section === "upload") {
+          content.innerHTML = `
+                    <h3>Upload Student PDF</h3>
+                    <form id="pdf-upload-form" enctype="multipart/form-data">
+                        <input type="file" name="file" accept="application/pdf" required>
+                        <button type="button" onclick="uploadPDF()">Upload and Process</button>
+                    </form>
+                    <div id="upload-status"></div>
+                `;
+        } else if (section === "viewStudents") {
+          let studentList = "<h3>View Students</h3>";
+
+          // Add date selector
+          studentList += `
+                    <div class="form-group">
+                        <label>Select Exam Date:</label>
+                        <select id="exam-date-selector" onchange="loadStudentsByDate(this.value)">
+                            <option value="">All Dates</option>
+                        </select>
+                    </div>
+                    <div id="students-table-container">
+                        <p>Select a date to view students</p>
+                    </div>
+                `;
+
+          content.innerHTML = studentList;
+
+          // Load exam dates
+          loadExamDates();
+        } else if (section === "manageUploads") {
+          content.innerHTML = `
+                    <h3>Manage Student Data by Exam Date</h3>
+                    <p>View and delete student data grouped by exam date</p>
+                    <div id="uploads-list">
+                        <p>Loading exam dates...</p>
+                    </div>
+                `;
+          await loadExamDateGroups();
+        } else if (section === "assign") {
+          // Get unique floors from halls
+          const uniqueFloors = [...new Set(halls.map((hall) => hall.floor))];
+          // Get unique departments from students
+          const uniqueDepartments = [
+            ...new Set(students.map((student) => student.branch_name)),
+          ];
+          // Get unique exam dates from students
+          const uniqueExamDates = [
+            ...new Set(students.map((student) => student.exam_date)),
+          ];
+
+          // Get unique sessions from students
+          const uniqueSessions = [
+            ...new Set(students.map((student) => student.session)),
+          ];
+
+          let assignForm = `<h3>Assign Students to Exam Hall</h3>
+    <div class="form-group">
+        <label>Select Floor:</label>
+        <select id="assign-floor" onchange="filterHallsByFloor()">
+            <option value="">All Floors</option>
+            ${uniqueFloors
+              .map((floor) => `<option value="${floor}">${floor}</option>`)
+              .join("")}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Select Exam Hall:</label>
+        <select id="assign-hall">
+            ${halls
+              .map(
+                (hall) =>
+                  `<option value="${hall.name}" data-floor="${hall.floor}">${hall.name} (Floor ${hall.floor})</option>`
+              )
+              .join("")}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Starting Register Number:</label>
+        <input type="text" id="start-reg">
+    </div>
+    <div class="form-group">
+        <label>Ending Register Number:</label>
+        <input type="text" id="end-reg">
+    </div>
+    <div class="form-group">
+        <label>Department:</label>
+        <select id="dept">
+            <option value="">Select Department</option>
+            ${uniqueDepartments
+              .map((dept) => `<option value="${dept}">${dept}</option>`)
+              .join("")}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Exam Date:</label>
+        <select id="exam-date-filter">
+            <option value="">All Dates</option>
+            ${uniqueExamDates
+              .map((date) => `<option value="${date}">${date}</option>`)
+              .join("")}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Session:</label>
+        <select id="session-filter">
+            <option value="">Select Session</option>
+            ${uniqueSessions
+              .map(
+                (session) => `<option value="${session}">${session}</option>`
+              )
+              .join("")}
+        </select>
+    </div>
+    <button onclick="assignStudents()">Assign Students</button>`;
+
+          content.innerHTML = assignForm;
+        } else if (section === "viewEdit") {
+          content.innerHTML = `
+        <h3>View/Edit Seating Arrangements</h3>
+        <p>Select an exam date and session to view and edit seating arrangements</p>
+        <div class="form-group">
+            <label>Select Exam Date:</label>
+            <select id="view-date-selector" onchange="loadSessionsForView(this.value)">
+                <option value="">Select Date</option>
+            </select>
+        </div>
+        <div class="form-group" id="view-session-selector-container" style="display: none;">
+            <label>Select Session:</label>
+            <select id="view-session-selector" onchange="loadArrangementsForView()">
+                <option value="">Select Session</option>
+            </select>
+        </div>
+        <div id="view-edit-results"></div>
+    `;
+
+          // Load unique exam dates from seating arrangements
+          loadViewEditDates();
+        } else if (section === "deleteSeating") {
+          content.innerHTML = `
+        <h3>Delete Seating Arrangements</h3>
+        <p>Select an exam date and session to view and delete seating arrangements</p>
+        <div class="form-group">
+            <label>Select Exam Date:</label>
+            <select id="delete-date-selector" onchange="loadSessionsForDeletion(this.value)">
+                <option value="">Select Date</option>
+            </select>
+        </div>
+        <div class="form-group" id="session-selector-container" style="display: none;">
+            <label>Select Session:</label>
+            <select id="delete-session-selector" onchange="loadSeatingForDeletion()">
+                <option value="">Select Session</option>
+            </select>
+        </div>
+        <div id="seating-delete-results"></div>
+    `;
+
+          // Load unique exam dates from seating arrangements
+          loadSeatingDatesForDeletion();
+        }
+        <!-- In the download section -->
+        else if (section === "download") {
+          content.innerHTML = `
+        <h3>Download Seating Arrangements</h3>
+        <p>Select an exam date and session to download documents</p>
+        <div class="form-group">
+            <label>Select Exam Date:</label>
+            <select id="download-date-selector" onchange="loadSessionsForDownload(this.value)">
+                <option value="">Select Date</option>
+            </select>
+        </div>
+        <div class="form-group" id="download-session-selector-container" style="display: none;">
+            <label>Select Session:</label>
+            <select id="download-session-selector" onchange="loadArrangementsForDownload()">
+                <option value="">Select Session</option>
+            </select>
+        </div>
+        <div id="exam-period-container" style="display: none; margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+            <h4>Exam Details</h4>
+            <div class="form-group">
+            <label>Exam Period:</label>
+            <select id="examPeriod" class="form-control">
+                <option value="NOV/DEC" selected>NOV/DEC</option>
+                <option value="APR/MAY">APR/MAY</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Year:</label>
+            <input type="text" id="examYear" value="2024" pattern="\\d{4}" placeholder="2024" 
+                   maxlength="4" oninput="validateYear(this)" class="form-control">
+            <small class="form-text text-muted">Enter 4-digit year (e.g. 2024)</small>
+        </div>
+        
+        <!-- Document type buttons - now in horizontal layout -->
+        <div style="margin-top: 20px;">
+            <h4>Select Document Type</h4>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="showSeatingArrangement()" style="flex: 1; min-width: 200px; text-align: center; padding: 12px;">
+                    <span>🪑</span> Seating Arrangement
+                </button>
+                <button onclick="showInvigilatorsSheet()" style="flex: 1; min-width: 200px; text-align: center; padding: 12px;">
+                    <span>📝</span> Invigilators Sheet
+                </button>
+                <button onclick="showMainSheet()" style="flex: 1; min-width: 200px; text-align: center; padding: 12px;">
+                    <span>📋</span> Main Sheet
+                </button>
+                <button onclick="showDepartmentMain()" style="flex: 1; min-width: 200px; text-align: center; padding: 12px;">
+                    <span>🏛️</span> Department Main
+                </button>
+            </div>
+        </div>
+    </div>
+        
+        <!-- Results container - will show the appropriate content based on button clicked -->
+        <div id="download-results"></div>
+    `;
+
+          // Load unique exam dates from seating arrangements
+          loadDownloadDates();
+        }
+      }
+
+      function showSeatingArrangement() {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          showToast("Please select both date and session", "error");
+          return;
+        }
+
+        // Show the seating arrangement table
+        const container = document.getElementById("download-results");
+        container.innerHTML = `
+        <h4>Seating Arrangements for ${date} (${session})</h4>
+        <button onclick="downloadAllSeatingPDFs('${date}', '${session}', '${examPeriod}', '${examYear}')" 
+                style="margin-bottom: 15px; background-color: #4CAF50;">
+            <span>📚</span> Download All PDFs
+        </button>
+        <table>
+            <thead>
+                <tr>
+                    <th>Hall Name</th>
+                    <th>Floor</th>
+                    <th>Rows</th>
+                    <th>Columns</th>
+                    <th>Students Assigned</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="seating-arrangement-table">
+                <!-- Will be filled by JavaScript -->
+            </tbody>
+        </table>
+        
+        <!-- Student details container that will appear when a hall is clicked -->
+        <div id="student-details-container" style="margin-top: 20px; display: none;">
+            <h4>Student Details</h4>
+            <div id="student-details-content"></div>
+        </div>
+    `;
+
+        // Load and display the arrangements
+        loadAndDisplaySeatingArrangements(date, session, examPeriod, examYear);
+      }
+
+      function downloadAllSeatingPDFs(date, session, period, year) {
+        // Get all arrangement indices for this date/session
+        const indices = [];
+        seatingArrangements.forEach((arrangement, index) => {
+          if (
+            arrangement.exam_date === date &&
+            arrangement.session === session
+          ) {
+            indices.push(index);
+          }
+        });
+
+        if (indices.length === 0) {
+          showToast("No seating arrangements found for download", "error");
+          return;
+        }
+
+        // Construct the URL with all indices
+        window.location.href = `/download_session_arrangements?indices=${indices.join(
+          ","
+        )}&period=${period}&year=${year}`;
+      }
+
+      function loadAndDisplaySeatingArrangements(date, session, period, year) {
+        const tableBody = document.getElementById("seating-arrangement-table");
+
+        try {
+          // Filter arrangements by date and session
+          const filteredArrangements = seatingArrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (filteredArrangements.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="6">No seating arrangements found for ${date} (Session: ${session}).</td></tr>`;
+            return;
+          }
+
+          tableBody.innerHTML = "";
+
+          filteredArrangements.forEach((arrangement, index) => {
+            // Find the original index for download
+            const originalIndex = seatingArrangements.findIndex(
+              (a) =>
+                a.hallName === arrangement.hallName &&
+                a.exam_date === arrangement.exam_date &&
+                a.session === arrangement.session
+            );
+
+            // Count assigned students
+            const studentsCount = arrangement.students.filter(
+              (s) => s !== null
+            ).length;
+            const totalSeats = arrangement.rows * arrangement.columns;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${arrangement.hallName}</td>
+                <td>${arrangement.floor || "N/A"}</td>
+                <td>${arrangement.rows}</td>
+                <td>${arrangement.columns}</td>
+                <td>${studentsCount}/${totalSeats}</td>
+                <td>
+                    <button onclick="downloadSeatingPDF(${originalIndex}, '${period}', '${year}')">
+                        Download PDF
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+          });
+        } catch (error) {
+          tableBody.innerHTML = `<tr><td colspan="6" class="error">Error loading arrangements: ${error.message}</td></tr>`;
+        }
+      }
+
+      function downloadSeatingPDF(arrangementIndex, period, year) {
+        window.location.href = `/download_seating/${arrangementIndex}?period=${period}&year=${year}`;
+      }
+
+      function showInvigilatorsSheet() {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          showToast("Please select both date and session", "error");
+          return;
+        }
+
+        // Show the invigilators sheet table
+        const container = document.getElementById("download-results");
+        container.innerHTML = `
+        <h4>Invigilators Sheet for ${date} (${session})</h4>
+        <button onclick="downloadInvigilatorsSheet('${date}', '${session}', '${examPeriod}', '${examYear}')" 
+                style="margin-bottom: 15px; background-color: #4CAF50;">
+            <span>📚</span> Download Invigilators Sheet
+        </button>
+        <div id="invigilators-loading" style="display: none;">
+            <p>Generating PDF... Please wait.</p>
+        </div>
+        <div id="invigilators-preview"></div>
+    `;
+
+        // Load and display preview of the data
+        loadInvigilatorsPreview(date, session);
+      }
+
+      async function loadInvigilatorsPreview(date, session) {
+        const container = document.getElementById("invigilators-preview");
+        try {
+          // Get seating arrangements for this date and session
+          const arrangements = seatingArrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (arrangements.length === 0) {
+            container.innerHTML =
+              "<p>No seating arrangements found for selected date and session.</p>";
+            return;
+          }
+
+          // Get all register numbers from these arrangements
+          const regNos = arrangements.flatMap((arr) =>
+            arr.students.filter((s) => s).map((s) => s.regNo)
+          );
+
+          // Get student details from students collection
+          const studentDetails = students.filter(
+            (s) =>
+              regNos.includes(s.register_number) &&
+              s.exam_date === date &&
+              s.session === session
+          );
+
+          // Group students by hall, department, and subject
+          const hallGroups = {};
+
+          arrangements.forEach((arrangement) => {
+            const hallName = arrangement.hallName;
+            if (!hallGroups[hallName]) {
+              hallGroups[hallName] = {
+                departments: {},
+                totalStudents: 0,
+              };
+            }
+
+            arrangement.students.forEach((student) => {
+              if (student) {
+                // Find student details to get subject
+                const studentInfo = studentDetails.find(
+                  (s) => s.register_number === student.regNo
+                );
+
+                const dept = studentInfo?.branch_name || "Unknown";
+                const subject =
+                  studentInfo?.subject_name?.split(" ")[0] || "Unknown"; // Get subject code (first part)
+
+                if (!hallGroups[hallName].departments[dept]) {
+                  hallGroups[hallName].departments[dept] = {
+                    subjects: {},
+                    total: 0,
+                  };
+                }
+
+                if (!hallGroups[hallName].departments[dept].subjects[subject]) {
+                  hallGroups[hallName].departments[dept].subjects[subject] = {
+                    count: 0,
+                    students: [],
+                  };
+                }
+
+                hallGroups[hallName].departments[dept].subjects[subject]
+                  .count++;
+                hallGroups[hallName].departments[dept].subjects[
+                  subject
+                ].students.push(student.regNo);
+                hallGroups[hallName].departments[dept].total++;
+                hallGroups[hallName].totalStudents++;
+              }
+            });
+          });
+
+          // Generate preview HTML (rest of the function remains the same)
+          let html =
+            '<h5 style="margin-bottom: 15px;">Preview of Invigilators Sheet Data</h5>';
+          html += `
+            <div style="width: 100%; overflow-x: auto;">
+                <table style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 10px 0;
+                    font-size: 0.9em;
+                    font-family: sans-serif;
+                    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+                ">
+                    <thead>
+                        <tr style="
+                            background-color: #4361ee;
+                            color: #ffffff;
+                            text-align: left;
+                        ">
+                            <th style="padding: 12px 15px;">Hall</th>
+                            <th style="padding: 12px 15px;">Department</th>
+                            <th style="padding: 12px 15px;">Subject</th>
+                            <th style="padding: 12px 15px;">Students</th>
+                            <th style="padding: 12px 15px;">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+          for (const [hallName, hallData] of Object.entries(hallGroups)) {
+            let isFirstHallRow = true;
+
+            for (const [dept, deptData] of Object.entries(
+              hallData.departments
+            )) {
+              let isFirstDeptRow = true;
+
+              for (const [subject, subjectData] of Object.entries(
+                deptData.subjects
+              )) {
+                html += `<tr style="border-bottom: 1px solid #dddddd;">`;
+
+                // Hall name (only show in first row)
+                if (isFirstHallRow && isFirstDeptRow) {
+                  const rowspan = Object.values(hallData.departments).reduce(
+                    (sum, d) => sum + Object.keys(d.subjects).length,
+                    0
+                  );
+                  html += `<td rowspan="${rowspan}" style="padding: 12px 15px; vertical-align: top; border-right: 1px solid #e0e0e0;">${hallName}</td>`;
+                  isFirstHallRow = false;
+                }
+
+                // Department (only show in first row for this department)
+                if (isFirstDeptRow) {
+                  html += `<td rowspan="${
+                    Object.keys(deptData.subjects).length
+                  }" style="padding: 12px 15px; vertical-align: top; border-right: 1px solid #e0e0e0;">${dept}</td>`;
+                  isFirstDeptRow = false;
+                }
+
+                // Subject and student data
+                html += `<td style="padding: 12px 15px; border-right: 1px solid #e0e0e0;">${subject}</td>`;
+                html += `<td style="padding: 12px 15px; border-right: 1px solid #e0e0e0; font-size: 0.85em;">${subjectData.students.join(
+                  ", "
+                )}</td>`;
+                html += `<td style="padding: 12px 15px; text-align: center;">${subjectData.count}</td>`;
+
+                html += `</tr>`;
+              }
+            }
+
+            // Add total row for the hall
+            html += `<tr style="background-color: #f3f3f3; font-weight: bold;">`;
+            html += `<td colspan="3" style="padding: 12px 15px; text-align: right;">${hallName} Total</td>`;
+            html += `<td colspan="2" style="padding: 12px 15px; text-align: center;">${hallData.totalStudents}</td>`;
+            html += `</tr>`;
+
+            // Add a spacer row between halls
+            html += `<tr style="height: 15px;"><td colspan="5"></td></tr>`;
+          }
+
+          html += `</tbody></table></div>`;
+
+          // Add responsive styling
+          html += `
+            <style>
+                @media (max-width: 768px) {
+                    table {
+                        display: block;
+                        overflow-x: auto;
+                    }
+                    td, th {
+                        padding: 8px 10px !important;
+                        font-size: 0.8em !important;
+                    }
+                }
+            </style>
+        `;
+
+          container.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading invigilators preview:", error);
+          container.innerHTML = `<p class="error">Error loading preview: ${error.message}</p>`;
+        }
+      }
+
+      function downloadInvigilatorsSheet(arrangementIndex, period, year) {
+        window.location.href = `/download_invigilators_sheet/${arrangementIndex}?period=${period}&year=${year}`;
+      }
+
+      async function downloadInvigilatorsSheet(date, session) {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const loadingElement = document.getElementById("invigilators-loading");
+        try {
+          loadingElement.style.display = "block";
+
+          const response = await fetch("/generate-invigilation-pdf", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/pdf",
+            },
+            body: JSON.stringify({
+              exam_period: examPeriod,
+              exam_year: examYear,
+              exam_date: date,
+              session: session,
+            }),
+          });
+
+          // Check if response is PDF
+          const contentType = response.headers.get("content-type");
+          if (!contentType || !contentType.includes("application/pdf")) {
+            // Try to parse error message
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(
+              errorData.message || "Server returned unexpected content"
+            );
+          }
+
+          // Create download link
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `Invigilators_Sheet_${date.replace(
+            /\//g,
+            "-"
+          )}_${session}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+
+          showToast("Invigilators Sheet downloaded successfully!");
+        } catch (error) {
+          console.error("Download error:", error);
+          showToast(`Error: ${error.message}`, "error");
+        } finally {
+          loadingElement.style.display = "none";
+        }
+      }
+
+      function showMainSheet() {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          showToast("Please select both date and session", "error");
+          return;
+        }
+
+        // Show the main sheet table
+        const container = document.getElementById("download-results");
+        container.innerHTML = `
+        <h4>Main Sheet for ${date} (${session})</h4>
+        <button onclick="downloadMainSheet('${date}', '${session}', '${examPeriod}', '${examYear}')" 
+                style="margin-bottom: 15px; background-color: #4CAF50;">
+            <span>📋</span> Download Main Sheet
+        </button>
+        <div id="main-sheet-loading" style="display: none;">
+            <p>Generating PDF... Please wait.</p>
+        </div>
+        <div id="main-sheet-preview"></div>
+    `;
+
+        loadMainSheetPreview(date, session);
+      }
+
+      async function downloadMainSheet(date, session) {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const loadingElement = document.getElementById("main-sheet-loading");
+        try {
+          loadingElement.style.display = "block";
+
+          const response = await fetch("/generate-main-sheet", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/pdf",
+            },
+            body: JSON.stringify({
+              exam_period: examPeriod,
+              exam_year: examYear,
+              exam_date: date,
+              session: session,
+            }),
+          });
+
+          // Check if response is PDF
+          const contentType = response.headers.get("content-type");
+          if (!contentType || !contentType.includes("application/pdf")) {
+            // Try to parse error message
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(
+              errorData.message || "Server returned unexpected content"
+            );
+          }
+
+          // Create download link
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `MainSheet_${date.replace(/\//g, "-")}_${session}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+
+          showToast("Main Sheet downloaded successfully!");
+        } catch (error) {
+          console.error("Download error:", error);
+          showToast(`Error: ${error.message}`, "error");
+        } finally {
+          loadingElement.style.display = "none";
+        }
+      }
+
+      async function loadMainSheetPreview(date, session) {
+        const container = document.getElementById("main-sheet-preview");
+        try {
+          // Get seating arrangements for this date and session
+          const arrangements = seatingArrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (arrangements.length === 0) {
+            container.innerHTML =
+              "<p>No seating arrangements found for selected date and session.</p>";
+            return;
+          }
+
+          // Get all register numbers from these arrangements
+          const regNos = arrangements.flatMap((arr) =>
+            arr.students.filter((s) => s).map((s) => s.regNo)
+          );
+
+          // Get student details from students collection
+          const studentDetails = students.filter(
+            (s) =>
+              regNos.includes(s.register_number) &&
+              s.exam_date === date &&
+              s.session === session
+          );
+
+          // Group students by hall, department, and subject
+          const hallGroups = {};
+
+          arrangements.forEach((arrangement) => {
+            const hallName = arrangement.hallName;
+            if (!hallGroups[hallName]) {
+              hallGroups[hallName] = {
+                departments: {},
+                totalStudents: 0,
+              };
+            }
+
+            arrangement.students.forEach((student) => {
+              if (student) {
+                // Find student details to get subject
+                const studentInfo = studentDetails.find(
+                  (s) => s.register_number === student.regNo
+                );
+
+                const dept = studentInfo?.branch_name || "Unknown";
+                const subject =
+                  studentInfo?.subject_name?.split(" ")[0] || "Unknown"; // Get subject code (first part)
+
+                if (!hallGroups[hallName].departments[dept]) {
+                  hallGroups[hallName].departments[dept] = {
+                    subjects: {},
+                    total: 0,
+                  };
+                }
+
+                if (!hallGroups[hallName].departments[dept].subjects[subject]) {
+                  hallGroups[hallName].departments[dept].subjects[subject] = {
+                    count: 0,
+                    students: [],
+                  };
+                }
+
+                hallGroups[hallName].departments[dept].subjects[subject]
+                  .count++;
+                hallGroups[hallName].departments[dept].subjects[
+                  subject
+                ].students.push(student.regNo);
+                hallGroups[hallName].departments[dept].total++;
+                hallGroups[hallName].totalStudents++;
+              }
+            });
+          });
+
+          // Generate preview HTML (rest of the function remains the same)
+          let html =
+            '<h5 style="margin-bottom: 15px;">Preview of Main Sheet Data</h5>';
+          html += `
+            <div style="width: 100%; overflow-x: auto;">
+                <table style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 10px 0;
+                    font-size: 0.9em;
+                    font-family: sans-serif;
+                    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+                ">
+                    <thead>
+                        <tr style="
+                            background-color: #4361ee;
+                            color: #ffffff;
+                            text-align: left;
+                        ">
+                            <th style="padding: 12px 15px;">Hall</th>
+                            <th style="padding: 12px 15px;">Department</th>
+                            <th style="padding: 12px 15px;">Subject</th>
+                            <th style="padding: 12px 15px;">Students</th>
+                            <th style="padding: 12px 15px;">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+          for (const [hallName, hallData] of Object.entries(hallGroups)) {
+            let isFirstHallRow = true;
+
+            for (const [dept, deptData] of Object.entries(
+              hallData.departments
+            )) {
+              let isFirstDeptRow = true;
+
+              for (const [subject, subjectData] of Object.entries(
+                deptData.subjects
+              )) {
+                html += `<tr style="border-bottom: 1px solid #dddddd;">`;
+
+                // Hall name (only show in first row)
+                if (isFirstHallRow && isFirstDeptRow) {
+                  const rowspan = Object.values(hallData.departments).reduce(
+                    (sum, d) => sum + Object.keys(d.subjects).length,
+                    0
+                  );
+                  html += `<td rowspan="${rowspan}" style="padding: 12px 15px; vertical-align: top; border-right: 1px solid #e0e0e0;">${hallName}</td>`;
+                  isFirstHallRow = false;
+                }
+
+                // Department (only show in first row for this department)
+                if (isFirstDeptRow) {
+                  html += `<td rowspan="${
+                    Object.keys(deptData.subjects).length
+                  }" style="padding: 12px 15px; vertical-align: top; border-right: 1px solid #e0e0e0;">${dept}</td>`;
+                  isFirstDeptRow = false;
+                }
+
+                // Subject and student data
+                html += `<td style="padding: 12px 15px; border-right: 1px solid #e0e0e0;">${subject}</td>`;
+                html += `<td style="padding: 12px 15px; border-right: 1px solid #e0e0e0; font-size: 0.85em;">${subjectData.students.join(
+                  ", "
+                )}</td>`;
+                html += `<td style="padding: 12px 15px; text-align: center;">${subjectData.count}</td>`;
+
+                html += `</tr>`;
+              }
+            }
+
+            // Add total row for the hall
+            html += `<tr style="background-color: #f3f3f3; font-weight: bold;">`;
+            html += `<td colspan="3" style="padding: 12px 15px; text-align: right;">${hallName} Total</td>`;
+            html += `<td colspan="2" style="padding: 12px 15px; text-align: center;">${hallData.totalStudents}</td>`;
+            html += `</tr>`;
+
+            // Add a spacer row between halls
+            html += `<tr style="height: 15px;"><td colspan="5"></td></tr>`;
+          }
+
+          html += `</tbody></table></div>`;
+
+          // Add responsive styling
+          html += `
+            <style>
+                @media (max-width: 768px) {
+                    table {
+                        display: block;
+                        overflow-x: auto;
+                    }
+                    td, th {
+                        padding: 8px 10px !important;
+                        font-size: 0.8em !important;
+                    }
+                }
+            </style>
+        `;
+
+          container.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading main sheet preview:", error);
+          container.innerHTML = `<p class="error">Error loading preview: ${error.message}</p>`;
+        }
+      }
+
+      function loadAndDisplayMainSheets(date, session, period, year) {
+        const tableBody = document.getElementById("main-sheet-table");
+
+        try {
+          // Filter arrangements by date and session
+          const filteredArrangements = seatingArrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (filteredArrangements.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5">No main sheets found for ${date} (Session: ${session}).</td></tr>`;
+            return;
+          }
+
+          tableBody.innerHTML = "";
+
+          filteredArrangements.forEach((arrangement, index) => {
+            // Find the original index for download
+            const originalIndex = seatingArrangements.findIndex(
+              (a) =>
+                a.hallName === arrangement.hallName &&
+                a.exam_date === arrangement.exam_date &&
+                a.session === arrangement.session
+            );
+
+            // Count assigned students
+            const studentsCount = arrangement.students.filter(
+              (s) => s !== null
+            ).length;
+            const totalSeats = arrangement.rows * arrangement.columns;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${arrangement.hallName}</td>
+                <td>${arrangement.floor || "N/A"}</td>
+                <td>${arrangement.rows}</td>
+                <td>${arrangement.columns}</td>
+                <td>${studentsCount}/${totalSeats}</td>
+                <td>
+                    
+                </td>
+            `;
+            tableBody.appendChild(row);
+          });
+        } catch (error) {
+          tableBody.innerHTML = `<tr><td colspan="5" class="error">Error loading main sheets: ${error.message}</td></tr>`;
+        }
+      }
+
+      async function showDepartmentMain() {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          showToast("Please select both date and session", "error");
+          return;
+        }
+
+        const container = document.getElementById("download-results");
+        container.innerHTML = `
+        <h4>Department Main for ${date} (${session})</h4>
+        <button onclick="downloadDepartmentMain('${date}', '${session}', '${examPeriod}', '${examYear}')" 
+                style="margin-bottom: 15px; background-color: #4CAF50;">
+            <span>📚</span> Download Department Main
+        </button>
+        <div id="department-main-loading" style="display: none;">
+            <p>Generating PDF... Please wait.</p>
+        </div>
+        <div id="department-main-preview"></div>
+    `;
+
+        await loadDepartmentMainPreview(date, session);
+      }
+
+      async function loadDepartmentMainPreview(date, session) {
+        const container = document.getElementById("department-main-preview");
+        try {
+          const response = await fetch("/get_seating_data");
+          const arrangements = await response.json();
+
+          // Filter by date and session
+          const filteredArrangements = arrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (filteredArrangements.length === 0) {
+            container.innerHTML =
+              "<p>No seating arrangements found for selected date and session.</p>";
+            return;
+          }
+
+          // Get all register numbers
+          const regNos = filteredArrangements.flatMap((arr) =>
+            arr.students.filter((s) => s).map((s) => s.regNo)
+          );
+
+          // Get student details
+          const studentResponse = await fetch("/get_student_data");
+          const allStudents = await studentResponse.json();
+          const relevantStudents = allStudents.filter(
+            (s) =>
+              regNos.includes(s.register_number) &&
+              s.exam_date === date &&
+              s.session === session
+          );
+
+          // Group by department
+          const deptGroups = {};
+
+          filteredArrangements.forEach((arrangement) => {
+            arrangement.students.forEach((student) => {
+              if (student) {
+                const studentInfo = relevantStudents.find(
+                  (s) => s.register_number === student.regNo
+                );
+                if (studentInfo) {
+                  const deptCode = student.regNo.substring(6, 9);
+                  let deptName;
+
+                  switch (deptCode) {
+                    case "104":
+                      deptName = "B.E. CSE";
+                      break;
+                    case "106":
+                      deptName = "B.E. ECE";
+                      break;
+                    case "114":
+                      deptName = "B.E. Mech";
+                      break;
+                    case "205":
+                      deptName = "B.Tech IT";
+                      break;
+                    case "243":
+                      deptName = "B.Tech AIDS";
+                      break;
+                    default:
+                      deptName = "B.E. UNKNOWN";
+                  }
+
+                  if (!deptGroups[deptName]) {
+                    deptGroups[deptName] = {
+                      students: [],
+                      halls: new Set(),
+                    };
+                  }
+
+                  deptGroups[deptName].students.push({
+                    regNo: student.regNo,
+                    hall: arrangement.hallName,
+                    floor: arrangement.floor || "N/A",
+                  });
+                  deptGroups[deptName].halls.add(arrangement.hallName);
+                }
+              }
+            });
+          });
+
+          // Generate preview
+          let html = "<h5>Preview of Department Main Data</h5>";
+          html += '<div style="width: 100%; overflow-x: auto;">';
+          html +=
+            '<table style="width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9em;">';
+          html +=
+            '<thead><tr style="background-color: #4361ee; color: white; text-align: left;">';
+          html += '<th style="padding: 12px 15px;">Department</th>';
+          html += '<th style="padding: 12px 15px;">Students</th>';
+          html += '<th style="padding: 12px 15px;">Halls</th>';
+          html += '<th style="padding: 12px 15px;">Count</th>';
+          html += "</tr></thead><tbody>";
+
+          for (const [dept, data] of Object.entries(deptGroups)) {
+            const studentsList = data.students.map((s) => s.regNo).join(", ");
+            const hallsList = Array.from(data.halls).join(", ");
+
+            html += `<tr style="border-bottom: 1px solid #ddd;">`;
+            html += `<td style="padding: 12px 15px;">${dept}</td>`;
+            html += `<td style="padding: 12px 15px; font-size: 0.85em;">${studentsList}</td>`;
+            html += `<td style="padding: 12px 15px;">${hallsList}</td>`;
+            html += `<td style="padding: 12px 15px; text-align: center;">${data.students.length}</td>`;
+            html += `</tr>`;
+          }
+
+          html += "</tbody></table></div>";
+          container.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading department preview:", error);
+          container.innerHTML = `<p class="error">Error loading preview: ${error.message}</p>`;
+        }
+      }
+
+      async function downloadDepartmentMain(date, session) {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!validateYearInput()) {
+          return;
+        }
+
+        const loadingElement = document.getElementById(
+          "department-main-loading"
+        );
+        try {
+          loadingElement.style.display = "block";
+
+          const response = await fetch("/generate_department_main", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/pdf",
+            },
+            body: JSON.stringify({
+              exam_period: examPeriod,
+              exam_year: examYear,
+              exam_date: date,
+              session: session,
+            }),
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Failed to generate PDF");
+          }
+
+          // Create download link
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `DepartmentMain_${date.replace(
+            /\//g,
+            "-"
+          )}_${session}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+
+          showToast("Department Main downloaded successfully!");
+        } catch (error) {
+          console.error("Download error:", error);
+          showToast(`Error: ${error.message}`, "error");
+        } finally {
+          loadingElement.style.display = "none";
+        }
+      }
+
+      async function loadAndDisplayDepartmentMains(date, session) {
+        const container = document.getElementById("department-main-table");
+        try {
+          const arrangements = await fetchSeatingData(date, session);
+
+          if (!arrangements.length) {
+            container.innerHTML =
+              "<p>No data found for selected date and session</p>";
+            return;
+          }
+
+          // Calculate department counts
+          const deptCounts = {};
+          arrangements.forEach((arrangement) => {
+            arrangement.students.forEach((student) => {
+              if (student) {
+                const dept = student.department || "Unknown";
+                deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+              }
+            });
+          });
+
+          // Display counts
+          let html = "<table><tr><th>Department</th><th>Students</th></tr>";
+          for (const [dept, count] of Object.entries(deptCounts)) {
+            html += `<tr><td>${dept}</td><td>${count}</td></tr>`;
+          }
+          html += "</table>";
+          container.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading department data:", error);
+          container.innerHTML = `<p class="error">Error loading data: ${error.message}</p>`;
+        }
+      }
+
+      async function fetchSeatingData(date, session) {
+        const response = await fetch("/get_seating_data");
+        if (!response.ok) throw new Error("Failed to fetch seating data");
+        const allArrangements = await response.json();
+        return allArrangements.filter(
+          (a) => a.exam_date === date && a.session === session
+        );
+      }
+
+      function validateYearInput() {
+        const yearInput = document.getElementById("examYear");
+        const isValid = /^\d{4}$/.test(yearInput.value);
+        if (!isValid) {
+          showToast("Please enter a valid 4-digit year", "error");
+          yearInput.focus();
+        }
+        return isValid;
+      }
+
+      async function loadExamDates() {
+        try {
+          const response = await fetch("/get_exam_dates");
+          if (response.ok) {
+            const result = await response.json();
+            const dateSelector = document.getElementById("exam-date-selector");
+
+            // Clear existing options except the first one
+            while (dateSelector.options.length > 1) {
+              dateSelector.remove(1);
+            }
+
+            // Add new date options
+            result.dates.forEach((date) => {
+              if (date) {
+                // Skip empty/null dates
+                const option = document.createElement("option");
+                option.value = date;
+                option.textContent = date;
+                dateSelector.appendChild(option);
+              }
+            });
+          }
+        } catch (error) {
+          console.error("Error loading exam dates:", error);
+        }
+      }
+
+      async function loadStudentsByDate(date) {
+        const container = document.getElementById("students-table-container");
+
+        if (!date) {
+          // Show all students if no date is selected
+          await loadStudentData();
+          renderStudentsTable(students);
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `/get_students_by_date/${encodeURIComponent(date)}`
+          );
+          if (response.ok) {
+            const result = await response.json();
+            renderStudentsTable(result.students);
+          }
+        } catch (error) {
+          console.error("Error loading students by date:", error);
+          container.innerHTML = `<p class="error">Error loading students: ${error.message}</p>`;
+        }
+      }
+
+      function renderStudentsTable(students) {
+        const container = document.getElementById("students-table-container");
+
+        if (students.length === 0) {
+          container.innerHTML =
+            "<p>No student data available for selected date.</p>";
+          return;
+        }
+
+        container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Register Number</th>
+                            <th>Subject Name</th>
+                            <th>Branch Name</th>
+                            <th>Session</th>
+                            <th>Exam Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${students
+                          .map(
+                            (student) => `
+                            <tr>
+                                <td>${student.register_number || ""}</td>
+                                <td>${student.subject_name || ""}</td>
+                                <td>${student.branch_name || ""}</td>
+                                <td>${student.session || ""}</td>
+                                <td>${student.exam_date || ""}</td>
+                            </tr>
+                        `
+                          )
+                          .join("")}
+                    </tbody>
+                </table>
+            `;
+      }
+
+      async function addExamHall() {
+        const name = document.getElementById("hall-name").value;
+        const floor = document.getElementById("hall-floor").value;
+        const rows = document.getElementById("hall-rows").value;
+        const columns = document.getElementById("hall-columns").value;
+
+        if (name && floor && rows && columns) {
+          try {
+            const response = await fetch("/add_hall", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: name,
+                floor: floor,
+                rows: rows,
+                columns: columns,
+              }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showToast("Exam hall added successfully!");
+              await loadHalls(); // Refresh the hall list
+              showSection("view");
+
+              // Clear the form
+              document.getElementById("hall-name").value = "";
+              document.getElementById("hall-rows").value = "";
+              document.getElementById("hall-columns").value = "";
+            } else {
+              showToast(result.message || "Error adding hall", "error");
+            }
+          } catch (error) {
+            showToast("Error adding hall: " + error.message, "error");
+          }
+        } else {
+          showToast("Please fill in all fields.", "error");
+        }
+      }
+
+      document
+        .getElementById("hall-name")
+        .addEventListener("blur", async function () {
+          const name = this.value;
+          if (name) {
+            try {
+              const response = await fetch(
+                `/check_hall_name?name=${encodeURIComponent(name)}`
+              );
+              const result = await response.json();
+
+              if (response.ok && result.exists) {
+                showToast(`Exam hall "${name}" already exists!`, "error");
+              }
+            } catch (error) {
+              console.error("Error checking hall name:", error);
+            }
+          }
+        });
+
+      // New function to load halls from MongoDB
+      async function loadHalls() {
+        try {
+          const response = await fetch("/get_halls");
+          if (response.ok) {
+            halls = await response.json();
+          }
+        } catch (error) {
+          console.error("Error loading halls:", error);
+        }
+      }
+      async function deleteExamHall(hallId) {
+        try {
+          const response = await fetch(`/delete_hall/${hallId}`, {
+            method: "DELETE",
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            showToast("Exam hall deleted successfully!");
+            await loadHalls(); // Refresh the hall list
+            showSection("delete");
+          } else {
+            showToast(result.message || "Error deleting hall", "error");
+          }
+        } catch (error) {
+          showToast("Error deleting hall: " + error.message, "error");
+        }
+      }
+
+      async function uploadPDF() {
+        const fileInput = document.querySelector('input[type="file"]');
+        const statusDiv = document.getElementById("upload-status");
+
+        if (fileInput.files.length === 0) {
+          statusDiv.innerHTML =
+            '<div class="error">Please select a PDF file.</div>';
+          return;
+        }
+
+        statusDiv.innerHTML = "<div>Processing PDF... Please wait.</div>";
+
+        try {
+          const formData = new FormData();
+          formData.append("file", fileInput.files[0]);
+
+          const response = await fetch("/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            statusDiv.innerHTML =
+              '<div class="success">PDF processed successfully!</div>';
+            await loadStudentData();
+          } else {
+            statusDiv.innerHTML = `<div class="error">${
+              result.message || "Error processing PDF"
+            }</div>`;
+          }
+        } catch (error) {
+          statusDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+        }
+      }
+
+      function filterHallsByFloor() {
+        const floorSelect = document.getElementById("assign-floor");
+        const hallSelect = document.getElementById("assign-hall");
+        const selectedFloor = floorSelect.value;
+
+        // Clear existing options
+        hallSelect.innerHTML = "";
+
+        // Add filtered options
+        halls.forEach((hall) => {
+          if (!selectedFloor || hall.floor === selectedFloor) {
+            const option = document.createElement("option");
+            option.value = hall.name;
+            option.textContent = `${hall.name} (Floor ${hall.floor})`;
+            option.dataset.floor = hall.floor;
+            hallSelect.appendChild(option);
+          }
+        });
+      }
+
+      function filterSeatingByFloor() {
+        const floorSelect = document.getElementById("filter-floor");
+        const selectedFloor = floorSelect.value;
+        const contentDiv = document.getElementById("dynamic-content");
+
+        // Rebuild the viewEdit content with filtered arrangements
+        let filteredContent = "<h3>View/Edit Seating Arrangements</h3>";
+
+        if (seatingArrangements.length === 0) {
+          filteredContent += "<p>No seating arrangements created yet.</p>";
+        } else {
+          // Get unique floors again (in case new arrangements were added)
+          const uniqueFloors = [
+            ...new Set(seatingArrangements.map((a) => a.floor || "Unknown")),
+          ];
+
+          // Add the floor filter dropdown (keeping the selected value)
+          filteredContent += `
+                    <div class="form-group">
+                        <label>Filter by Floor:</label>
+                        <select id="filter-floor" onchange="filterSeatingByFloor()">
+                            <option value="">All Floors</option>
+                            ${uniqueFloors
+                              .map(
+                                (floor) =>
+                                  `<option value="${floor}" ${
+                                    floor === selectedFloor ? "selected" : ""
+                                  }>${floor}</option>`
+                              )
+                              .join("")}
+                        </select>
+                    </div>
+                `;
+
+          // Filter and display arrangements
+          const filteredArrangements = selectedFloor
+            ? seatingArrangements.filter((a) => a.floor === selectedFloor)
+            : seatingArrangements;
+
+          if (filteredArrangements.length === 0) {
+            filteredContent += `<p>No seating arrangements found for floor ${selectedFloor}.</p>`;
+          } else {
+            filteredArrangements.forEach((arrangement, index) => {
+              // Find the original index for updateSeat to work correctly
+              const originalIndex = seatingArrangements.findIndex(
+                (a) =>
+                  a.hallName === arrangement.hallName &&
+                  a.rows === arrangement.rows &&
+                  a.columns === arrangement.columns
+              );
+              filteredContent += createSeatingArrangementHTML(
+                arrangement,
+                originalIndex
+              );
+            });
+          }
+        }
+
+        contentDiv.innerHTML = filteredContent;
+      }
+
+      async function assignStudents() {
+        const hallName = document.getElementById("assign-hall").value;
+        const hallFloor = document.querySelector("#assign-hall option:checked")
+          .dataset.floor;
+        const startReg = document.getElementById("start-reg").value;
+        const endReg = document.getElementById("end-reg").value;
+        const dept = document.getElementById("dept").value;
+        const examDate = document.getElementById("exam-date-filter").value;
+        const session = document.getElementById("session-filter").value;
+
+        if (
+          !hallName ||
+          !startReg ||
+          !endReg ||
+          !dept ||
+          !examDate ||
+          !session
+        ) {
+          showToast("Please fill in all required fields.", "error");
+          return;
+        }
+
+        // Find the hall details
+        const hall = halls.find((h) => h.name === hallName);
+        if (!hall) {
+          showToast("Exam hall not found.", "error");
+          return;
+        }
+
+        // Filter students based on criteria
+        let filteredStudents = students.filter(
+          (student) =>
+            student.register_number >= startReg &&
+            student.register_number <= endReg &&
+            student.branch_name === dept &&
+            student.exam_date === examDate &&
+            student.session === session
+        );
+
+        if (filteredStudents.length === 0) {
+          showToast(
+            "No students match the criteria for this exam date and session.",
+            "error"
+          );
+          return;
+        }
+
+        // Check if we have an arrangement for this hall on this specific date and session
+        let arrangementIndex = seatingArrangements.findIndex(
+          (a) =>
+            a.hallName === hallName &&
+            a.exam_date === examDate &&
+            a.session === session
+        );
+
+        let existingArrangement = null;
+        let availableSeats = 0;
+
+        if (arrangementIndex >= 0) {
+          // Hall already has an arrangement for this date - find empty seats
+          existingArrangement = seatingArrangements[arrangementIndex];
+          availableSeats = existingArrangement.students.filter(
+            (s) => s === null
+          ).length;
+
+          if (availableSeats === 0) {
+            showToast(
+              `Exam hall ${hallName} is full for ${examDate}!`,
+              "error"
+            );
+            return;
+          }
+
+          if (filteredStudents.length > availableSeats) {
+            showToast(
+              `Only ${availableSeats} seats available in ${hallName} for ${examDate}. Cannot add ${filteredStudents.length} students.`,
+              "error"
+            );
+            return;
+          }
+        } else {
+          // New arrangement for this hall and date
+          const totalSeats = hall.rows * hall.columns;
+          if (filteredStudents.length > totalSeats) {
+            showToast(
+              `Not enough seats in ${hallName}. Needs ${totalSeats} seats but ${filteredStudents.length} students selected.`,
+              "error"
+            );
+            return;
+          }
+
+          // Create new seating arrangement with floor and exam date information
+          existingArrangement = {
+            hallName: hall.name,
+            floor: hall.floor,
+            rows: parseInt(hall.rows),
+            columns: parseInt(hall.columns),
+            exam_date: examDate,
+            session: session,
+            students: Array(totalSeats).fill(null),
+          };
+          arrangementIndex = seatingArrangements.length;
+          seatingArrangements.push(existingArrangement);
+          availableSeats = totalSeats;
+        }
+
+        // Check if this is the first assignment (all seats are empty)
+        const isFirstAssignment = existingArrangement.students.every(
+          (s) => s === null
+        );
+        let studentsAssigned = 0;
+
+        if (isFirstAssignment) {
+          // For first assignment, use custom pattern if <= 13 students, otherwise use normal order
+          if (filteredStudents.length <= 13) {
+            // Custom pattern for up to 13 students
+            const customPattern = [
+              // Column 0
+              { row: 0, col: 0 }, // A1
+              { row: 2, col: 0 }, // C1
+              { row: 4, col: 0 }, // E1
+
+              // Column 1
+              { row: 1, col: 1 }, // B2
+              { row: 3, col: 1 }, // D2
+
+              // Column 2
+              { row: 0, col: 2 }, // A3
+              { row: 2, col: 2 }, // C3
+              { row: 4, col: 2 }, // E3
+
+              // Column 3
+              { row: 1, col: 3 }, // B4
+              { row: 3, col: 3 }, // D4
+
+              // Column 4
+              { row: 0, col: 4 }, // A5
+              { row: 2, col: 4 }, // C5
+              { row: 4, col: 4 }, // E5
+            ];
+
+            // Assign students following the custom pattern
+            for (const seat of customPattern) {
+              if (studentsAssigned >= filteredStudents.length) break;
+              if (
+                seat.row < existingArrangement.rows &&
+                seat.col < existingArrangement.columns
+              ) {
+                const seatIndex =
+                  seat.row * existingArrangement.columns + seat.col;
+                existingArrangement.students[seatIndex] = {
+                  regNo: filteredStudents[studentsAssigned].register_number,
+                  department: filteredStudents[studentsAssigned].branch_name,
+                  exam_date: examDate,
+                };
+                studentsAssigned++;
+              }
+            }
+          } else {
+            // For more than 13 students, use normal column-wise assignment
+            for (
+              let col = 0;
+              col < existingArrangement.columns &&
+              studentsAssigned < filteredStudents.length;
+              col++
+            ) {
+              for (
+                let row = 0;
+                row < existingArrangement.rows &&
+                studentsAssigned < filteredStudents.length;
+                row++
+              ) {
+                const seatIndex = row * existingArrangement.columns + col;
+                existingArrangement.students[seatIndex] = {
+                  regNo: filteredStudents[studentsAssigned].register_number,
+                  department: filteredStudents[studentsAssigned].branch_name,
+                  exam_date: examDate,
+                };
+                studentsAssigned++;
+              }
+            }
+          }
+        } else {
+          // Subsequent assignments - fill remaining seats column-wise
+          for (
+            let col = 0;
+            col < existingArrangement.columns &&
+            studentsAssigned < filteredStudents.length;
+            col++
+          ) {
+            for (
+              let row = 0;
+              row < existingArrangement.rows &&
+              studentsAssigned < filteredStudents.length;
+              row++
+            ) {
+              const seatIndex = row * existingArrangement.columns + col;
+              if (existingArrangement.students[seatIndex] === null) {
+                existingArrangement.students[seatIndex] = {
+                  regNo: filteredStudents[studentsAssigned].register_number,
+                  department: filteredStudents[studentsAssigned].branch_name,
+                  exam_date: examDate,
+                };
+                studentsAssigned++;
+              }
+            }
+          }
+        }
+
+        // Save to server
+        await saveSeatingArrangements();
+
+        showToast(
+          `Assigned ${studentsAssigned} students to ${hallName} for ${examDate} (${
+            availableSeats - studentsAssigned
+          } seats remaining)`,
+          "success"
+        );
+        showSection("viewEdit");
+      }
+
+      async function checkHallAvailability(hallName, examDate) {
+        try {
+          const response = await fetch(
+            `/check_hall_availability?hall_name=${encodeURIComponent(
+              hallName
+            )}&exam_date=${encodeURIComponent(examDate)}`
+          );
+          if (response.ok) {
+            const result = await response.json();
+            return result;
+          }
+          return { exists: false, count: 0 };
+        } catch (error) {
+          console.error("Error checking hall availability:", error);
+          return { exists: false, count: 0 };
+        }
+      }
+
+      async function loadExamDateGroups() {
+        try {
+          const response = await fetch("/get_all_student_uploads");
+          if (response.ok) {
+            const result = await response.json();
+            renderExamDateGroups(result.uploads);
+          }
+        } catch (error) {
+          document.getElementById("uploads-list").innerHTML = `
+            <p class="error">Error loading exam dates: ${error.message}</p>
+        `;
+        }
+      }
+
+      function renderExamDateGroups(uploads) {
+        const container = document.getElementById("uploads-list");
+
+        if (uploads.length === 0) {
+          container.innerHTML = "<p>No student data found.</p>";
+          return;
+        }
+
+        container.innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Exam Date</th>
+                    <th>Number of Students</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${uploads
+                  .map(
+                    (upload) => `
+                    <tr>
+                        <td>${upload.exam_date}</td>
+                        <td>${upload.student_count}</td>
+                        <td>
+                            <button onclick="viewStudentsByExamDate('${upload.exam_date}')">View</button>
+                            <button onclick="deleteByExamDate('${upload.exam_date}')" class="danger">Delete</button>
+                        </td>
+                    </tr>
+                `
+                  )
+                  .join("")}
+            </tbody>
+        </table>
+        
+        <div id="exam-date-details-container" style="margin-top: 20px;"></div>
+    `;
+      }
+
+      async function viewStudentsByExamDate(examDate) {
+        try {
+          const response = await fetch(
+            `/get_students_by_exam_date/${encodeURIComponent(examDate)}`
+          );
+          if (response.ok) {
+            const result = await response.json();
+
+            const container = document.getElementById(
+              "exam-date-details-container"
+            );
+            container.innerHTML = `
+                <h4>Students for exam on ${examDate}</h4>
+                ${
+                  result.students.length > 0
+                    ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Register Number</th>
+                                <th>Subject</th>
+                                <th>Branch</th>
+                                <th>Session</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${result.students
+                              .map(
+                                (student) => `
+                                <tr>
+                                    <td>${student.register_number}</td>
+                                    <td>${student.subject_name}</td>
+                                    <td>${student.branch_name}</td>
+                                    <td>${student.session}</td>
+                                </tr>
+                            `
+                              )
+                              .join("")}
+                        </tbody>
+                    </table>
+                `
+                    : "<p>No students found for this exam date.</p>"
+                }
+            `;
+          }
+        } catch (error) {
+          document.getElementById("exam-date-details-container").innerHTML = `
+            <p class="error">Error loading student details: ${error.message}</p>
+        `;
+        }
+      }
+
+      async function deleteByExamDate(examDate) {
+        if (
+          !confirm(
+            `Are you sure you want to delete all student data for exam on ${examDate}? This cannot be undone.`
+          )
+        ) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `/delete_student_upload/${encodeURIComponent(examDate)}`,
+            {
+              method: "DELETE",
+            }
+          );
+
+          const result = await response.json();
+
+          if (response.ok) {
+            showToast(
+              `Deleted ${result.deleted_count} student records for exam date ${examDate}`
+            );
+            await loadExamDateGroups();
+            document.getElementById("exam-date-details-container").innerHTML =
+              "";
+          } else {
+            showToast(result.message || "Error deleting student data", "error");
+          }
+        } catch (error) {
+          showToast("Error deleting student data: " + error.message, "error");
+        }
+      }
+
+      function filterSeatingByExamDate() {
+        const dateSelect = document.getElementById("filter-exam-date");
+        const selectedDate = dateSelect.value;
+        const contentDiv = document.getElementById("dynamic-content");
+
+        let filteredContent = "<h3>View/Edit Seating Arrangements</h3>";
+
+        // Rebuild the filter dropdown
+        const uniqueExamDates = [
+          ...new Set(seatingArrangements.map((a) => a.exam_date)),
+        ];
+        filteredContent += `
+        <div class="form-group">
+            <label>Filter by Exam Date:</label>
+            <select id="filter-exam-date" onchange="filterSeatingByExamDate()">
+                <option value="">All Dates</option>
+                ${uniqueExamDates
+                  .map(
+                    (date) =>
+                      `<option value="${date}" ${
+                        date === selectedDate ? "selected" : ""
+                      }>${date}</option>`
+                  )
+                  .join("")}
+            </select>
+        </div>
+    `;
+
+        const filteredArrangements = selectedDate
+          ? seatingArrangements.filter((a) => a.exam_date === selectedDate)
+          : seatingArrangements;
+
+        if (filteredArrangements.length === 0) {
+          filteredContent += `<p>No seating arrangements found for ${
+            selectedDate || "selected criteria"
+          }.</p>`;
+        } else {
+          filteredArrangements.forEach((arrangement, index) => {
+            // Find the original index for updateSeat to work correctly
+            const originalIndex = seatingArrangements.findIndex(
+              (a) =>
+                a.hallName === arrangement.hallName &&
+                a.rows === arrangement.rows &&
+                a.columns === arrangement.columns &&
+                a.exam_date === arrangement.exam_date
+            );
+
+            filteredContent += `<h4>${arrangement.hallName} (Floor ${arrangement.floor}) - ${arrangement.exam_date}</h4>`;
+            filteredContent += `<div class="seating-grid" style="grid-template-columns: repeat(${arrangement.columns}, 1fr)">`;
+
+            for (let row = 0; row < arrangement.rows; row++) {
+              for (let col = 0; col < arrangement.columns; col++) {
+                const seatIndex = row * arrangement.columns + col;
+                const student = arrangement.students[seatIndex] || null;
+                const rowLetter = String.fromCharCode(65 + row);
+                const seatNumber = col + 1;
+                const seatId = `${rowLetter}${seatNumber}`;
+
+                filteredContent += `
+                        <div class="seat ${student ? "occupied" : "empty"}">
+                            <div class="seat-id">${seatId}</div>
+                            <input type="text"
+                                   placeholder="Reg. No."
+                                   value="${student ? student.regNo : ""}"
+                                   onchange="updateSeat(${originalIndex}, ${row}, ${col}, this.value)">
+                            ${
+                              student
+                                ? `<div class="student-dept">${student.department}</div>`
+                                : '<div class="empty-seat">-</div>'
+                            }
+                            ${
+                              student
+                                ? `<div class="exam-date">${
+                                    student.exam_date || arrangement.exam_date
+                                  }</div>`
+                                : ""
+                            }
+                        </div>
+                    `;
+              }
+            }
+
+            filteredContent += `</div><br>`;
+          });
+        }
+
+        contentDiv.innerHTML = filteredContent;
+      }
+
+      async function saveSeatingArrangements() {
+        try {
+          const response = await fetch("/save_seating", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(seatingArrangements),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            console.error("Error saving seating arrangements:", result.message);
+          }
+        } catch (error) {
+          console.error("Error saving seating arrangements:", error);
+        }
+      }
+
+      function updateSeat(arrangementIndex, row, col, regNo) {
+        const seatIndex =
+          row * seatingArrangements[arrangementIndex].columns + col;
+
+        if (regNo === "") {
+          seatingArrangements[arrangementIndex].students[seatIndex] = null;
+          saveSeatingArrangements();
+          return;
+        }
+
+        // Find the student with this regNo
+        const student = students.find((s) => s.register_number === regNo);
+        if (student) {
+          seatingArrangements[arrangementIndex].students[seatIndex] = {
+            regNo: student.register_number,
+            department: student.branch_name,
+          };
+          saveSeatingArrangements();
+        } else {
+          showToast(
+            "Student with this registration number not found.",
+            "error"
+          );
+          // Reset the input
+          document.querySelector(
+            `.seating-grid input[value="${regNo}"]`
+          ).value = "";
+        }
+      }
+
+      async function loadSeatingDatesForDeletion() {
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+            const selector = document.getElementById("delete-date-selector");
+
+            // Get unique exam dates (already filtered by the backend)
+            const uniqueDates = [
+              ...new Set(arrangements.map((arr) => arr.exam_date)),
+            ].filter((date) => date);
+
+            // Clear existing options except the first one
+            while (selector.options.length > 1) {
+              selector.remove(1);
+            }
+
+            // Add new date options
+            uniqueDates.forEach((date) => {
+              const option = document.createElement("option");
+              option.value = date;
+              option.textContent = date;
+              selector.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading exam dates for deletion:", error);
+          document.getElementById("seating-delete-results").innerHTML = `
+            <p class="error">Error loading exam dates: ${error.message}</p>
+        `;
+        }
+      }
+
+      async function loadSessionsForDeletion(date) {
+        const sessionSelector = document.getElementById(
+          "delete-session-selector"
+        );
+        const sessionContainer = document.getElementById(
+          "session-selector-container"
+        );
+
+        if (!date) {
+          sessionContainer.style.display = "none";
+          return;
+        }
+
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+
+            // Filter arrangements by date and get unique sessions
+            const sessions = [
+              ...new Set(
+                arrangements
+                  .filter((a) => a.exam_date === date)
+                  .map((a) => a.session)
+              ),
+            ];
+
+            // Update session selector
+            sessionSelector.innerHTML =
+              '<option value="">Select Session</option>';
+            sessions.forEach((session) => {
+              const option = document.createElement("option");
+              option.value = session;
+              option.textContent = session;
+              sessionSelector.appendChild(option);
+            });
+
+            sessionContainer.style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error loading sessions:", error);
+        }
+      }
+
+      async function loadSeatingForDeletion() {
+        const date = document.getElementById("delete-date-selector").value;
+        const session = document.getElementById(
+          "delete-session-selector"
+        ).value;
+        const container = document.getElementById("seating-delete-results");
+
+        if (!date || !session) {
+          container.innerHTML = "<p>Please select both date and session</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch("/get_seating_data");
+          const arrangements = await response.json();
+
+          // Filter by date and session
+          const filteredArrangements = arrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (filteredArrangements.length === 0) {
+            container.innerHTML = `<p>No seating arrangements found for ${date} (Session: ${session}).</p>`;
+            return;
+          }
+
+          let html = `<h4>Arrangements for ${date} (Session: ${session})</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hall Name</th>
+                        <th>Floor</th>
+                        <th>Rows</th>
+                        <th>Columns</th>
+                        <th>Students Assigned</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+          filteredArrangements.forEach((arrangement) => {
+            const studentsCount = arrangement.students.filter(
+              (s) => s !== null
+            ).length;
+            const totalSeats = arrangement.rows * arrangement.columns;
+
+            html += `
+                <tr>
+                    <td>${arrangement.hallName}</td>
+                    <td>${arrangement.floor || "N/A"}</td>
+                    <td>${arrangement.rows}</td>
+                    <td>${arrangement.columns}</td>
+                    <td>${studentsCount}/${totalSeats}</td>
+                    <td>
+                        <button onclick="deleteSeatingArrangementPermanently('${
+                          arrangement.hallName
+                        }', '${arrangement.exam_date}', '${
+              arrangement.session
+            }')" class="danger">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+          });
+
+          html += `</tbody></table>`;
+          container.innerHTML = html;
+        } catch (error) {
+          container.innerHTML = `<p class="error">Error loading seating arrangements: ${error.message}</p>`;
+        }
+      }
+
+      async function deleteSeatingArrangementPermanently(
+        hallName,
+        examDate,
+        session
+      ) {
+        const confirmationMessage = `Are you sure you want to delete ${hallName} on ${examDate} (${session})?`;
+
+        if (!confirm(confirmationMessage)) {
+          return;
+        }
+
+        try {
+          // Build URL with parameters
+          const params = new URLSearchParams();
+          params.append("hall_name", hallName);
+          if (examDate) params.append("exam_date", examDate);
+          if (session) params.append("session", session);
+
+          const response = await fetch(
+            `/delete_seating_arrangement?${params.toString()}`,
+            {
+              method: "DELETE",
+              headers: {
+                Accept: "application/json",
+              },
+            }
+          );
+
+          // Check if response is JSON
+          const contentType = response.headers.get("content-type");
+          if (!contentType || !contentType.includes("application/json")) {
+            throw new Error("Server returned non-JSON response");
+          }
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || "Delete failed");
+          }
+
+          showToast(result.message || "Arrangement deleted successfully");
+          await loadSeatingData();
+          loadSeatingForDeletion(); // Refresh the view
+        } catch (error) {
+          console.error("Delete error:", error);
+          showToast(`Delete failed: ${error.message}`, "error");
+        }
+      }
+
+      function downloadSeatingPDF(arrangementIndex) {
+        window.location.href = `/download_seating/${arrangementIndex}`;
+      }
+
+      function downloadAllSeating() {
+        window.location.href = "/download_all_seating";
+      }
+
+      async function loadStudentData() {
+        try {
+          const response = await fetch("/get_student_data");
+          if (response.ok) {
+            students = await response.json();
+          }
+        } catch (error) {
+          console.error("Error loading student data:", error);
+        }
+      }
+
+      // Simplified loadSeatingData function - no need for separate functions now
+      async function loadSeatingData() {
+        try {
+          const response = await fetch("/get_seating_data");
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const contentType = response.headers.get("content-type");
+          if (!contentType || !contentType.includes("application/json")) {
+            const text = await response.text();
+            throw new Error(
+              `Expected JSON but got: ${text.substring(0, 100)}...`
+            );
+          }
+
+          seatingArrangements = await response.json();
+        } catch (error) {
+          console.error("Error loading seating data:", error);
+          showToast("Error loading seating arrangements", "error");
+        }
+      }
+
+      // Run this once to clean up existing unknown date arrangements
+      async function cleanupUnknownDates() {
+        try {
+          const response = await fetch("/cleanup_unknown_dates", {
+            method: "POST",
+          });
+          const result = await response.json();
+          if (response.ok) {
+            console.log(result.message);
+          }
+        } catch (error) {
+          console.error("Error cleaning up unknown dates:", error);
+        }
+      }
+
+      // Call this once when your app loads
+      document.addEventListener("DOMContentLoaded", async function () {
+        await cleanupUnknownDates();
+        // Rest of your initialization code...
+      });
+
+      async function loadViewEditDates() {
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+            const selector = document.getElementById("view-date-selector");
+
+            // Get unique exam dates
+            const uniqueDates = [
+              ...new Set(arrangements.map((arr) => arr.exam_date)),
+            ].filter((date) => date);
+
+            // Clear existing options except the first one
+            while (selector.options.length > 1) {
+              selector.remove(1);
+            }
+
+            // Add new date options
+            uniqueDates.forEach((date) => {
+              const option = document.createElement("option");
+              option.value = date;
+              option.textContent = date;
+              selector.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading exam dates for view/edit:", error);
+        }
+      }
+
+      async function loadSessionsForView(date) {
+        const sessionSelector = document.getElementById(
+          "view-session-selector"
+        );
+        const sessionContainer = document.getElementById(
+          "view-session-selector-container"
+        );
+
+        if (!date) {
+          sessionContainer.style.display = "none";
+          return;
+        }
+
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+
+            // Filter arrangements by date and get unique sessions
+            const sessions = [
+              ...new Set(
+                arrangements
+                  .filter((a) => a.exam_date === date)
+                  .map((a) => a.session)
+              ),
+            ];
+
+            // Update session selector
+            sessionSelector.innerHTML =
+              '<option value="">Select Session</option>';
+            sessions.forEach((session) => {
+              const option = document.createElement("option");
+              option.value = session;
+              option.textContent = session;
+              sessionSelector.appendChild(option);
+            });
+
+            sessionContainer.style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error loading sessions:", error);
+        }
+      }
+
+      async function loadArrangementsForView() {
+        const date = document.getElementById("view-date-selector").value;
+        const session = document.getElementById("view-session-selector").value;
+        const container = document.getElementById("view-edit-results");
+
+        if (!date || !session) {
+          container.innerHTML = "<p>Please select both date and session</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch("/get_seating_data");
+          const arrangements = await response.json();
+
+          // Filter by date and session
+          const filteredArrangements = arrangements.filter(
+            (a) => a.exam_date === date && a.session === session
+          );
+
+          if (filteredArrangements.length === 0) {
+            container.innerHTML = `<p>No seating arrangements found for ${date} (Session: ${session}).</p>`;
+            return;
+          }
+
+          let html = `<h4>Arrangements for ${date} (Session: ${session})</h4>`;
+
+          filteredArrangements.forEach((arrangement, index) => {
+            // Find the original index for updateSeat to work correctly
+            const originalIndex = seatingArrangements.findIndex(
+              (a) =>
+                a.hallName === arrangement.hallName &&
+                a.exam_date === arrangement.exam_date &&
+                a.session === arrangement.session
+            );
+
+            html += `<h5>${arrangement.hallName} (Floor ${arrangement.floor})</h5>`;
+            html += `<div class="seating-grid" style="grid-template-columns: repeat(${arrangement.columns}, 1fr)">`;
+
+            for (let row = 0; row < arrangement.rows; row++) {
+              for (let col = 0; col < arrangement.columns; col++) {
+                const seatIndex = row * arrangement.columns + col;
+                const student = arrangement.students[seatIndex] || null;
+                const rowLetter = String.fromCharCode(65 + row);
+                const seatNumber = col + 1;
+                const seatId = `${rowLetter}${seatNumber}`;
+
+                html += `
+                        <div class="seat ${student ? "occupied" : "empty"}">
+                            <div class="seat-id">${seatId}</div>
+                            <input type="text"
+                                   placeholder="Reg. No."
+                                   value="${student ? student.regNo : ""}"
+                                   onchange="updateSeat(${originalIndex}, ${row}, ${col}, this.value)">
+                            ${
+                              student
+                                ? `<div class="student-dept">${student.department}</div>`
+                                : '<div class="empty-seat">-</div>'
+                            }
+                        </div>
+                    `;
+              }
+            }
+
+            html += `</div><br>`;
+          });
+
+          container.innerHTML = html;
+        } catch (error) {
+          container.innerHTML = `<p class="error">Error loading seating arrangements: ${error.message}</p>`;
+        }
+      }
+
+      async function loadDownloadDates() {
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+            const selector = document.getElementById("download-date-selector");
+
+            // Get unique exam dates
+            const uniqueDates = [
+              ...new Set(arrangements.map((arr) => arr.exam_date)),
+            ].filter((date) => date);
+
+            // Clear existing options except the first one
+            while (selector.options.length > 1) {
+              selector.remove(1);
+            }
+
+            // Add new date options
+            uniqueDates.forEach((date) => {
+              const option = document.createElement("option");
+              option.value = date;
+              option.textContent = date;
+              selector.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading exam dates for download:", error);
+        }
+      }
+
+      async function loadSessionsForDownload(date) {
+        const sessionSelector = document.getElementById(
+          "download-session-selector"
+        );
+        const sessionContainer = document.getElementById(
+          "download-session-selector-container"
+        );
+
+        if (!date) {
+          sessionContainer.style.display = "none";
+          return;
+        }
+
+        try {
+          const response = await fetch("/get_seating_data");
+          if (response.ok) {
+            const arrangements = await response.json();
+
+            // Filter arrangements by date and get unique sessions
+            const sessions = [
+              ...new Set(
+                arrangements
+                  .filter((a) => a.exam_date === date)
+                  .map((a) => a.session)
+              ),
+            ];
+
+            // Update session selector
+            sessionSelector.innerHTML =
+              '<option value="">Select Session</option>';
+            sessions.forEach((session) => {
+              const option = document.createElement("option");
+              option.value = session;
+              option.textContent = session;
+              sessionSelector.appendChild(option);
+            });
+
+            sessionContainer.style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error loading sessions:", error);
+        }
+      }
+
+      async function loadArrangementsForDownload() {
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          document.getElementById("exam-period-container").style.display =
+            "none";
+          document.getElementById("download-results").innerHTML =
+            "<p>Please select both date and session</p>";
+          return;
+        }
+
+        // Show the period/year selector and clear any previous results
+        document.getElementById("exam-period-container").style.display =
+          "block";
+        document.getElementById("download-results").innerHTML = "";
+      }
+
+      // Validate year input
+      document
+        .getElementById("examYear")
+        .addEventListener("input", function (e) {
+          this.value = this.value.replace(/[^0-9]/g, "");
+          if (this.value.length > 4) {
+            this.value = this.value.slice(0, 4);
+          }
+        });
+
+      function validateYear(input) {
+        // Remove non-digits
+        input.value = input.value.replace(/[^0-9]/g, "");
+
+        // Limit to 4 characters
+        if (input.value.length > 4) {
+          input.value = input.value.slice(0, 4);
+        }
+
+        // Visual feedback
+        const isValid = input.value.length === 4;
+        input.classList.toggle("is-invalid", !isValid);
+        input.classList.toggle("is-valid", isValid);
+
+        return isValid;
+      }
+
+      function downloadSeating(arrangementIndex) {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!examYear || examYear.length !== 4 || !/^\d{4}$/.test(examYear)) {
+          alert("Please enter a valid 4-digit year");
+          document.getElementById("examYear").focus();
+          return;
+        }
+
+        window.location.href = `/download_seating/${arrangementIndex}?period=${examPeriod}&year=${examYear}`;
+      }
+
+      function downloadSessionArrangements() {
+        const examPeriod = document.getElementById("examPeriod").value;
+        const examYear = document.getElementById("examYear").value;
+
+        if (!examYear || examYear.length !== 4 || !/^\d{4}$/.test(examYear)) {
+          alert("Please enter a valid 4-digit year");
+          document.getElementById("examYear").focus();
+          return;
+        }
+
+        // Get the selected arrangements
+        const selectedIndices = getSelectedArrangementIndices();
+
+        if (selectedIndices.length === 0) {
+          alert("Please select at least one arrangement to download");
+          return;
+        }
+
+        // Construct the correct URL with parameters
+        window.location.href = `/download_session_arrangements?indices=${selectedIndices.join(
+          ","
+        )}&period=${examPeriod}&year=${examYear}`;
+      }
+
+      function getSelectedArrangementIndices() {
+        const date = document.getElementById("download-date-selector").value;
+        const session = document.getElementById(
+          "download-session-selector"
+        ).value;
+
+        if (!date || !session) {
+          return [];
+        }
+
+        // Find all arrangements that match the selected date and session
+        const indices = [];
+        seatingArrangements.forEach((arrangement, index) => {
+          if (
+            arrangement.exam_date === date &&
+            arrangement.session === session
+          ) {
+            indices.push(index);
+          }
+        });
+
+        return indices;
+      }
+    </script>
+  </body>
+</html>
